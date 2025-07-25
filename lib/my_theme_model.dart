@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class MyThemeModel extends ChangeNotifier {
-
   bool isDark = false;
-  MyTheme myTheme = MyTheme(color: Color(0xff8716d5));
+  MyTheme myTheme = MyTheme(color: Color.fromARGB(255, 8, 117, 41));
   ThemeData get customTheme => myTheme.customTheme;
   ThemeData get customThemeDark => myTheme.customThemeDark;
   ThemeMode get themeMode => isDark ? ThemeMode.dark : ThemeMode.light;
@@ -38,20 +37,17 @@ class MyTheme {
 
     customTheme = ThemeData(
       colorScheme: colorScheme,
-      fontFamily: GoogleFonts.lato().fontFamily,
+      fontFamily: GoogleFonts.playfairDisplay().fontFamily,
       appBarTheme: AppBarTheme(
         centerTitle: true,
         toolbarHeight: 100,
         backgroundColor: colorScheme.primary,
-        titleTextStyle: GoogleFonts.lobster(
+        titleTextStyle: GoogleFonts.shadowsIntoLight(
           fontSize: 36,
           fontWeight: FontWeight.bold,
           color: colorScheme.onPrimary,
         ),
-        iconTheme: IconThemeData(
-          color: colorScheme.onPrimary,
-          size: 36,
-        ),
+        iconTheme: IconThemeData(color: colorScheme.onPrimary, size: 36),
       ),
       cardTheme: CardThemeData(
         color: colorScheme.secondaryContainer,
@@ -64,20 +60,17 @@ class MyTheme {
 
     customThemeDark = ThemeData(
       colorScheme: colorSchemeDark,
-      fontFamily: GoogleFonts.lato().fontFamily,
+      fontFamily: GoogleFonts.playfairDisplay().fontFamily,
       appBarTheme: AppBarTheme(
         centerTitle: true,
         toolbarHeight: 100,
         backgroundColor: colorSchemeDark.onPrimary,
-        titleTextStyle: GoogleFonts.lobster(
+        titleTextStyle: GoogleFonts.shadowsIntoLight(
           fontSize: 36,
           fontWeight: FontWeight.bold,
           color: colorSchemeDark.primary,
         ),
-        iconTheme: IconThemeData(
-          color: colorScheme.onPrimary,
-          size: 36,
-        ),
+        iconTheme: IconThemeData(color: colorScheme.onPrimary, size: 36),
       ),
       cardTheme: CardThemeData(
         color: colorSchemeDark.secondaryContainer,

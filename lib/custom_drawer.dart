@@ -22,7 +22,7 @@ class CustomDrawer extends StatelessWidget {
                 children: [
                   Text(
                     'Eu Amo Séries 🎬',
-                    style: GoogleFonts.lobster(
+                    style: GoogleFonts.playfairDisplay(
                       color: Theme.of(context).colorScheme.onPrimary,
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
