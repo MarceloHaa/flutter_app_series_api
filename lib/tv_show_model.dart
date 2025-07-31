@@ -36,6 +36,14 @@ class TvShowModel extends ChangeNotifier {
   final List<TvShow> _tvShows = [];
   List<TvShow> get tvShows => _tvShows;
 
+  Future<TvShow> getTvShowById(int id) async {
+    try {
+      return await _tvShowService.fetchTvShowById(id);
+    } catch (e) {
+      throw Exception('Falha em carregar série: ${e.toString()}');
+    }
+  }
+
   Future<List<TvShow>> searchTvShows(String query) async {
     try {
       return await _tvShowService.fetchTvShows(query);
@@ -89,6 +97,28 @@ class TvShowModel extends ChangeNotifier {
         duration: Duration(seconds: 2),
       ),
     );
+    notifyListeners();
+  }
+
+  void sortByName({required bool ascending}) {
+    _tvShows.sort((a, b) {
+      if (ascending) {
+        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      } else {
+        return b.name.toLowerCase().compareTo(a.name.toLowerCase());
+      }
+    });
+    notifyListeners();
+  }
+
+  void sortByRating({required bool ascending}) {
+    _tvShows.sort((a, b) {
+      if (ascending) {
+        return a.rating.compareTo(b.rating);
+      } else {
+        return b.rating.compareTo(a.rating);
+      }
+    });
     notifyListeners();
   }
 }

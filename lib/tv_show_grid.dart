@@ -1,5 +1,7 @@
 import 'package:app3_series_api/tv_show_model.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 class TvShowGrid extends StatefulWidget {
   const TvShowGrid({super.key, required this.tvShows});
@@ -13,6 +15,8 @@ class TvShowGrid extends StatefulWidget {
 class _TvShowGridState extends State<TvShowGrid> {
   @override
   Widget build(BuildContext context) {
+    final tvShowModel = context.watch<TvShowModel>();
+
     return GridView.builder(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
@@ -23,58 +27,121 @@ class _TvShowGridState extends State<TvShowGrid> {
       itemCount: widget.tvShows.length,
       itemBuilder: (context, index) {
         final tvShow = widget.tvShows[index];
-        return Card(
-          elevation: 5,
-          margin: EdgeInsets.zero,
-          child: Column(
-            children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                  child: Image.network(
-                    tvShow.imageUrl,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, loadingProgress) =>
-                        loadingProgress == null
-                        ? child
-                        : Center(
-                            child: CircularProgressIndicator(
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                          ),
-                    errorBuilder: (context, child, stackTrace) => Container(
-                      width: double.infinity,
-                      height: double.infinity,
-                      color: Theme.of(context).colorScheme.primary,
-                      child: Icon(Icons.error),
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.all(8),
+        return Stack(
+          children: [
+            GestureDetector(
+              onTap: () => context.go('/tvShow/${tvShow.id}'),
+              child: Card(
+                elevation: 5,
+                margin: EdgeInsets.zero,
                 child: Column(
                   children: [
-                    Text(tvShow.name),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.star, color: Colors.amber, size: 18),
-                        Text(
-                          tvShow.rating.toString(),
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                          ),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(20),
                         ),
-                      ],
+                        child: Image.network(
+                          tvShow.imageUrl,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          loadingBuilder: (context, child, loadingProgress) =>
+                              loadingProgress == null
+                              ? child
+                              : Center(
+                                  child: CircularProgressIndicator(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                  ),
+                                ),
+                          errorBuilder: (context, child, stackTrace) =>
+                              Container(
+                                width: double.infinity,
+                                height: double.infinity,
+                                color: Theme.of(context).colorScheme.primary,
+                                child: Icon(Icons.error),
+                              ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.all(8),
+                      child: Column(
+                        children: [
+                          Text(
+                            tvShow.name,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 12,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.star, color: Colors.amber, size: 18),
+                              SizedBox(width: 2),
+                              Text(
+                                tvShow.rating.toString(),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+            tvShowModel.tvShows.any((show) => show.id == tvShow.id)
+                ? Positioned(
+                    top: 4,
+                    right: 4,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.3),
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        onPressed: () =>
+                            tvShowModel.removeTvShow(tvShow, context),
+                        icon: Icon(Icons.favorite, size: 28, color: Colors.red),
+                        padding: EdgeInsets.all(4),
+                        constraints: BoxConstraints(
+                          minHeight: 36,
+                          maxHeight: 36,
+                        ),
+                      ),
+                    ),
+                  )
+                : Positioned(
+                    top: 4,
+                    right: 4,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.3),
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        onPressed: () => tvShowModel.addTvShow(tvShow, context),
+                        icon: Icon(Icons.favorite_border_sharp, size: 28),
+                        padding: EdgeInsets.all(4),
+                        constraints: BoxConstraints(
+                          minWidth: 36,
+                          minHeight: 36,
+                        ),
+                      ),
+                    ),
+                  ),
+          ],
         );
       },
     );
