@@ -28,13 +28,104 @@ class TvShow {
       summary: json['summary'] ?? 'Sem resumo disponivel',
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'imageUrl': imageUrl,
+      'name': name,
+      'webChannel': webChannel,
+      'rating': rating,
+      'summary': summary,
+    };
+  }
 }
 
 class TvShowModel extends ChangeNotifier {
-  final TvShowService _tvShowService = TvShowService();
+  late final TvShowService _tvShowService;
 
-  final List<TvShow> _tvShows = [];
+  TvShowModel() {
+    _tvShowService = TvShowService();
+    initialize();
+  }
+
+  List<TvShow> _tvShows = [];
+  bool _isLoading = false;
+  String? _errorMessage;
+
   List<TvShow> get tvShows => _tvShows;
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+  bool get hasFavorites => _tvShows.isNotEmpty;
+
+  Future<void> initialize() async {
+    await load();
+  }
+
+  void _setLoading(bool loading) {
+    _isLoading = loading;
+    notifyListeners();
+  }
+
+  void _setError(String? error) {
+    _errorMessage = error;
+    notifyListeners();
+  }
+
+  Future<void> load() async {
+    try {
+      _setLoading(true);
+      _setError(null);
+      _tvShows = await _tvShowService.getAll();
+    } catch (e) {
+      _setError('Falha ao carregar séries favoritas: ${e.toString()}');
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<void> addToFavorites(TvShow tvShow) async {
+    await _tvShowService.insert(tvShow);
+    _tvShows.add(tvShow);
+    notifyListeners();
+  }
+
+  Future<void> removeFromFavorites(TvShow tvShow) async {
+    await _tvShowService.delete(tvShow.id);
+    _tvShows.removeWhere((show) => show.id == tvShow.id);
+    notifyListeners();
+  }
+
+  Future<bool> isFavorite(TvShow tvShow) async {
+    try {
+      return await _tvShowService.isFavorite(tvShow);
+    } catch (e) {
+      _setError('Falha em verificar se é favorita: ${e.toString()}');
+      return false;
+    }
+  }
+
+  void sortByName({required bool ascending}) {
+    _tvShows.sort((a, b) {
+      if (ascending) {
+        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      } else {
+        return b.name.toLowerCase().compareTo(a.name.toLowerCase());
+      }
+    });
+    notifyListeners();
+  }
+
+  void sortByRating({required bool ascending}) {
+    _tvShows.sort((a, b) {
+      if (ascending) {
+        return a.rating.compareTo(b.rating);
+      } else {
+        return b.rating.compareTo(a.rating);
+      }
+    });
+    notifyListeners();
+  }
 
   Future<TvShow> getTvShowById(int id) async {
     try {
@@ -97,28 +188,6 @@ class TvShowModel extends ChangeNotifier {
         duration: Duration(seconds: 2),
       ),
     );
-    notifyListeners();
-  }
-
-  void sortByName({required bool ascending}) {
-    _tvShows.sort((a, b) {
-      if (ascending) {
-        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-      } else {
-        return b.name.toLowerCase().compareTo(a.name.toLowerCase());
-      }
-    });
-    notifyListeners();
-  }
-
-  void sortByRating({required bool ascending}) {
-    _tvShows.sort((a, b) {
-      if (ascending) {
-        return a.rating.compareTo(b.rating);
-      } else {
-        return b.rating.compareTo(a.rating);
-      }
-    });
     notifyListeners();
   }
 }
