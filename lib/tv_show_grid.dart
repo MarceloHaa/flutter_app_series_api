@@ -101,46 +101,60 @@ class _TvShowGridState extends State<TvShowGrid> {
                 ),
               ),
             ),
-            tvShowModel.tvShows.any((show) => show.id == tvShow.id)
-                ? Positioned(
-                    top: 4,
-                    right: 4,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.3),
-                        shape: BoxShape.circle,
-                      ),
-                      child: IconButton(
-                        onPressed: () =>
-                            tvShowModel.removeTvShow(tvShow, context),
-                        icon: Icon(Icons.favorite, size: 28, color: Colors.red),
-                        padding: EdgeInsets.all(4),
-                        constraints: BoxConstraints(
-                          minHeight: 36,
-                          maxHeight: 36,
-                        ),
-                      ),
+            FutureBuilder<bool>(
+              future: tvShowModel.isFavorite(tvShow),
+              builder: (context, snapshot) {
+                final isFavorite = snapshot.data ?? false;
+                return Positioned(
+                  top: 4,
+                  right: 4,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.3),
+                      shape: BoxShape.circle,
                     ),
-                  )
-                : Positioned(
-                    top: 4,
-                    right: 4,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.3),
-                        shape: BoxShape.circle,
+                    child: IconButton(
+                      icon: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        size: 32,
+                        color: isFavorite ? Colors.red : null,
                       ),
-                      child: IconButton(
-                        onPressed: () => tvShowModel.addTvShow(tvShow, context),
-                        icon: Icon(Icons.favorite_border_sharp, size: 28),
-                        padding: EdgeInsets.all(4),
-                        constraints: BoxConstraints(
-                          minWidth: 36,
-                          minHeight: 36,
-                        ),
-                      ),
+                      onPressed: () {
+                        if (isFavorite) {
+                          tvShowModel.removeFromFavorites(tvShow);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).clearSnackBars();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('${tvShow.name} desfavoritada!'),
+                                duration: Duration(seconds: 3),
+                                action: SnackBarAction(
+                                  label: 'DESFAZER',
+                                  onPressed: () {
+                                    tvShowModel.addToFavorites(tvShow);
+                                  },
+                                ),
+                              ),
+                            );
+                          }
+                        } else {
+                          tvShowModel.addToFavorites(tvShow);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).clearSnackBars();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('${tvShow.name} favoritada!'),
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          }
+                        }
+                      },
                     ),
                   ),
+                );
+              },
+            ),
           ],
         );
       },
